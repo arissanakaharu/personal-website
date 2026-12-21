@@ -110,12 +110,8 @@ export default function Navbar() {
           <span className="font-serif text-[19px] font-black uppercase leading-none tracking-[0.02em] text-wine sm:text-[22px]">
             Hanunnisa <span className="italic">Diar</span>
           </span>
-          <span className="mt-1.5 flex items-center gap-1.5 font-mono text-[9px] uppercase leading-none tracking-[0.2em] text-wine/65 transition-colors group-hover:text-wine">
-            <span aria-hidden="true" className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage opacity-60 motion-reduce:animate-none" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-sage" />
-            </span>
-            [CS @ UI]
+          <span className="mt-1.5 font-mono text-[9px] leading-none tracking-[0.12em] text-wine/65 transition-colors group-hover:text-wine">
+            Hanunnisa Nurzahra Putri Diar
           </span>
         </a>
 
