@@ -37,6 +37,51 @@
     color: var(--color-wine);
   }
 
+  /* Tinted thin scrollbars for the dual timeline panes */
+  .timeline-scroll::-webkit-scrollbar {
+    width: 9px;
+  }
+
+  .timeline-scroll::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  .timeline-scroll-sage::-webkit-scrollbar-track {
+    background: rgba(59, 90, 69, 0.1);
+    border-radius: 999px;
+  }
+
+  .timeline-scroll-sage::-webkit-scrollbar-thumb {
+    background-color: rgba(59, 90, 69, 0.65);
+  }
+
+  .timeline-scroll-terracotta::-webkit-scrollbar-track {
+    background: rgba(200, 75, 49, 0.1);
+    border-radius: 999px;
+  }
+
+  .timeline-scroll-terracotta::-webkit-scrollbar-thumb {
+    background-color: rgba(200, 75, 49, 0.65);
+  }
+
+  /* Firefox: thin tinted native scrollbars. Chromium/Safari use the
+     ::-webkit-scrollbar rules above, which stay always visible on macOS. */
+  @supports (-moz-appearance: none) {
+    .timeline-scroll {
+      scrollbar-width: thin;
+    }
+
+    .timeline-scroll-sage {
+      scrollbar-color: rgba(59, 90, 69, 0.65) rgba(59, 90, 69, 0.08);
+    }
+
+    .timeline-scroll-terracotta {
+      scrollbar-color: rgba(200, 75, 49, 0.65) rgba(200, 75, 49, 0.08);
+    }
+  }
+
   /* Respect prefers-reduced-motion across all CSS animations and transitions */
   @media (prefers-reduced-motion: reduce) {
     html {

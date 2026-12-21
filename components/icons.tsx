@@ -10,6 +10,46 @@ export function GithubIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function LaurelWreathIcon(props: SVGProps<SVGSVGElement>) {
+  // One branch of the wreath; the second half is a mirrored copy below.
+  const leaves = [
+    "M21 45 C17.5 47.2 13.4 46.6 11 44.2 C14 41.8 18.2 42.2 21 45 Z",
+    "M15 41 C11.4 42.4 7.6 41.2 5.8 38.4 C9 36.6 13 37.8 15 41 Z",
+    "M10.5 35 C7 35.6 3.8 33.8 2.8 30.8 C6.4 29.8 9.8 31.8 10.5 35 Z",
+    "M8.3 28.2 C5 27.8 2.6 25.4 2.4 22.2 C6 21.8 8.8 24.4 8.3 28.2 Z",
+    "M8.5 21.5 C5.8 20 4.4 17 5 13.8 C8.4 14.4 10.6 17.8 8.5 21.5 Z",
+    "M11 15.5 C9.2 13.2 9 10 10.6 7.2 C13.6 8.8 14.6 12.6 11 15.5 Z",
+    "M16 10.5 C15 8 15.6 5.2 17.8 3.2 C20.2 5.4 20.2 8.6 16 10.5 Z",
+  ];
+
+  const branch = (
+    <g>
+      <path
+        d="M28 47 C16 46 8 37 8 26 C8 17 15 9 24 7.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+      {leaves.map((d) => (
+        <path key={d} d={d} fill="currentColor" fillOpacity="0.9" />
+      ))}
+    </g>
+  );
+
+  return (
+    <svg
+      viewBox="0 0 56 56"
+      fill="none"
+      aria-hidden="true"
+      {...props}
+    >
+      {branch}
+      <g transform="translate(56 0) scale(-1 1)">{branch}</g>
+    </svg>
+  );
+}
+
 export function FigmaIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
