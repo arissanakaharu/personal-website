@@ -1,6 +1,55 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-inter), sans-serif;
-  --font-serif: var(--font-playfair), serif;
+  /* Editorial multi-accent palette */
+  --color-ivory: #f6f3eb; /* Base background: warm ivory-parchment */
+  --color-wine: #3e0e17; /* Primary dark: deep wine-burgundy */
+  --color-terracotta: #c84b31; /* Accent 1: terracotta-rust */
+  --color-sage: #3b5a45; /* Accent 2: sage-olive green */
+  --color-amber: #e5a93c; /* Accent 3: amber-gold */
+  --color-gold: #d4af37; /* Highlight border gold (later sections) */
+  --color-hairline: rgba(62, 14, 23, 0.16); /* Muted hairline border */
+
+  /* Typography */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-serif: var(--font-playfair), ui-serif, Georgia, "Times New Roman",
+    serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular",
+    Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-ivory);
+    color: var(--color-wine);
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background-color: rgba(200, 75, 49, 0.22);
+    color: var(--color-wine);
+  }
+
+  /* Respect prefers-reduced-motion across all CSS animations and transitions */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
