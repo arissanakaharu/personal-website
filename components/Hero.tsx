@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import {
   motion,
   MotionConfig,
@@ -9,8 +8,6 @@ import {
 } from "framer-motion";
 import { ArrowDown } from "lucide-react";
 import HeroPortraitSlot from "@/components/HeroPortraitSlot";
-
-const TIME_ZONE = "Asia/Jakarta";
 
 const BIO =
   "Computer Science student at Universitas Indonesia focused on software engineering. Strong in analytical thinking and adapting to new tools.";
@@ -36,27 +33,8 @@ const META = [
   { label: "LANGUAGES", value: "Indonesian · English" },
 ] as const;
 
-function formatJakartaTime(date: Date) {
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: TIME_ZONE,
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).format(date);
-}
-
 export default function Hero() {
   const prefersReducedMotion = useReducedMotion();
-
-  // Live clock: rendered only after mount so server and client HTML match.
-  const [time, setTime] = useState<string | null>(null);
-
-  useEffect(() => {
-    const tick = () => setTime(formatJakartaTime(new Date()));
-    tick();
-    const interval = window.setInterval(tick, 15_000);
-    return () => window.clearInterval(interval);
-  }, []);
 
   const container: Variants = {
     hidden: {},
@@ -92,25 +70,12 @@ export default function Hero() {
           animate="show"
           className="mx-auto flex w-full max-w-6xl flex-col items-center text-center"
         >
-          {/* Eyebrow + hydration-safe live clock */}
+          {/* Eyebrow */}
           <motion.div
             variants={fadeUp}
             className="flex flex-col items-center gap-2 font-mono text-[10px] uppercase leading-none tracking-[0.18em] text-wine/60 sm:flex-row sm:gap-5 sm:text-[11px] sm:tracking-[0.2em]"
           >
             <span>COMPUTER SCIENCE STUDENT · UNIVERSITAS INDONESIA</span>
-            <span
-              aria-hidden="true"
-              className="hidden h-3 w-px bg-hairline sm:block"
-            />
-            <span className="inline-flex min-h-[1em] items-center gap-2 text-wine/75">
-              <span
-                aria-hidden="true"
-                className="h-1 w-1 rounded-full bg-terracotta"
-              />
-              {time ? (
-                <span className="tabular-nums">{time} WIB</span>
-              ) : null}
-            </span>
           </motion.div>
 
           {/* Headline + cutout portrait slot */}

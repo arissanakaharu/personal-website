@@ -1,5 +1,6 @@
 import Hero from "@/components/Hero";
 import Navbar from "@/components/Navbar";
+import Skills from "@/components/Skills";
 
 export default function Home() {
   return (
@@ -8,9 +9,10 @@ export default function Home() {
       <main id="top" className="relative overflow-x-clip">
         <Hero />
 
+        <Skills />
+
         {/* Empty anchor stubs: these sections are built in later steps.
             Anchor offset comes from scroll-padding-top in globals.css. */}
-        <section id="skills" aria-label="Skills" className="min-h-[40vh]" />
         <section
           id="experience"
           aria-label="Experience"
