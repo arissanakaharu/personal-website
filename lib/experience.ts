@@ -48,21 +48,20 @@ export const EDUCATION: TimelineEntry[] = [
     organization: "Bachelor of Computer Science",
     period: "Aug 2026 – Present",
     description:
-      "Coursework: Foundations of Programming 1 (DDP 1), Calculus, Discrete Math, Digital Systems.",
+      "",
   },
   {
     title: "SMA Islam Hidayatullah",
     organization: "High School Diploma",
     period: "Jul 2023 – May 2026",
     description:
-      "Active in public speaking and academic research competitions.",
+      "Active in public speaking and research competitions.",
   },
   {
     title: "Open Class RISTEK Fasilkom UI",
     organization: "Mobile Development SIG",
     period: "Nov 2026",
-    // TODO: add details if needed
-    description: "",
+    description: "Developing a mood tracker mobile application. ",
   },
 ];
 
