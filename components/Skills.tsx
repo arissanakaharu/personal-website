@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   AnimatePresence,
   motion,
@@ -27,8 +27,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { FigmaIcon } from "@/components/icons";
-import { SKILL_CATEGORIES, type Skill, type SkillSlug } from "@/lib/skills";
-import { setTechFilter } from "@/lib/tech-filter";
+import { SKILL_CATEGORIES, type SkillSlug } from "@/lib/skills";
 
 const SKILL_ICONS: Record<SkillSlug, LucideIcon | typeof FigmaIcon> = {
   python: Terminal,
@@ -50,58 +49,11 @@ const SKILL_ICONS: Record<SkillSlug, LucideIcon | typeof FigmaIcon> = {
   "excel-google-sheets": Table,
 };
 
-// How long a clicked pill stays highlighted (or a tap tooltip stays open).
-const HIGHLIGHT_MS = 1800;
-
 export default function Skills() {
   const prefersReducedMotion = useReducedMotion();
 
-  // Tooltip shown on hover/focus.
+  // Tooltip shown on hover/focus. Pills are display-only (no click action).
   const [hoveredSlug, setHoveredSlug] = useState<SkillSlug | null>(null);
-  // Tooltip pinned briefly on tap for skills without projects.
-  const [pinnedSlug, setPinnedSlug] = useState<SkillSlug | null>(null);
-  // Pill highlighted briefly after a filter click.
-  const [selectedSlug, setSelectedSlug] = useState<SkillSlug | null>(null);
-
-  const pinTimer = useRef<number | null>(null);
-  const selectTimer = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (pinTimer.current !== null) window.clearTimeout(pinTimer.current);
-      if (selectTimer.current !== null) {
-        window.clearTimeout(selectTimer.current);
-      }
-    };
-  }, []);
-
-  const handleSelect = (skill: Skill) => {
-    // No linked projects: only show the tooltip, do not start a filter.
-    if (skill.usedIn.length === 0) {
-      setPinnedSlug(skill.slug);
-      if (pinTimer.current !== null) window.clearTimeout(pinTimer.current);
-      pinTimer.current = window.setTimeout(
-        () => setPinnedSlug(null),
-        HIGHLIGHT_MS,
-      );
-      return;
-    }
-
-    // Store ?tech=<slug> and notify the Projects section (built later).
-    setTechFilter(skill.slug);
-
-    setSelectedSlug(skill.slug);
-    if (selectTimer.current !== null) window.clearTimeout(selectTimer.current);
-    selectTimer.current = window.setTimeout(
-      () => setSelectedSlug(null),
-      HIGHLIGHT_MS,
-    );
-
-    document.getElementById("projects")?.scrollIntoView({
-      behavior: prefersReducedMotion ? "auto" : "smooth",
-      block: "start",
-    });
-  };
 
   const container: Variants = {
     hidden: {},
@@ -194,16 +146,13 @@ export default function Skills() {
               <ul className="relative mt-5 flex flex-wrap gap-2.5 sm:mt-6">
                 {category.skills.map((skill) => {
                   const Icon = SKILL_ICONS[skill.slug];
-                  const isSelected = selectedSlug === skill.slug;
-                  const showTooltip =
-                    hoveredSlug === skill.slug || pinnedSlug === skill.slug;
+                  const showTooltip = hoveredSlug === skill.slug;
                   const tooltipId = `skill-tip-${skill.slug}`;
 
                   return (
                     <li key={skill.slug} className="relative">
-                      <motion.button
-                        type="button"
-                        onClick={() => handleSelect(skill)}
+                      <motion.div
+                        tabIndex={0}
                         onMouseEnter={() => setHoveredSlug(skill.slug)}
                         onMouseLeave={() =>
                           setHoveredSlug((slug) =>
@@ -219,25 +168,20 @@ export default function Skills() {
                         whileHover={
                           prefersReducedMotion ? undefined : { y: -2 }
                         }
-                        whileTap={
-                          prefersReducedMotion ? undefined : { y: -1 }
-                        }
                         transition={{
                           type: "spring",
                           stiffness: 420,
                           damping: 26,
                         }}
                         aria-describedby={showTooltip ? tooltipId : undefined}
-                        className={`inline-flex cursor-pointer items-center gap-2 rounded-full border bg-white/[0.02] px-4 py-2.5 font-sans text-[13px] font-medium leading-none text-ivory transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/60 focus-visible:ring-offset-2 focus-visible:ring-offset-wine ${category.pillClass} ${
-                          isSelected ? category.pillSelectedClass : ""
-                        }`}
+                        className={`inline-flex cursor-default select-none items-center gap-2 rounded-full border bg-white/[0.02] px-4 py-2.5 font-sans text-[13px] font-medium leading-none text-ivory transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ivory/60 focus-visible:ring-offset-2 focus-visible:ring-offset-wine ${category.pillClass}`}
                       >
                         <Icon
                           aria-hidden="true"
                           className="h-[15px] w-[15px] shrink-0 text-ivory/85"
                         />
                         <span>{skill.name}</span>
-                      </motion.button>
+                      </motion.div>
 
                       <AnimatePresence>
                         {showTooltip && (

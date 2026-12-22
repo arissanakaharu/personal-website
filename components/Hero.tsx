@@ -14,15 +14,15 @@ const BIO =
 
 const BADGES = [
   {
-    label: "[EX-DATA ANALYST INTERN @ REDCOMM]",
+    label: "EX-DATA ANALYST INTERN @ REDCOMM",
     className: "border-sage/40 bg-sage/5 text-sage",
   },
   {
-    label: "[GOLD MEDALIST — AISEEF 2026]",
+    label: "GOLD MEDALIST — AISEEF 2026",
     className: "border-terracotta/40 bg-terracotta/5 text-terracotta",
   },
   {
-    label: "[CS @ UNIVERSITAS INDONESIA]",
+    label: "CS @ UNIVERSITAS INDONESIA",
     className: "border-amber/70 bg-amber/10 text-[#8E6212]",
   },
 ] as const;
@@ -61,7 +61,7 @@ export default function Hero() {
   return (
     <section
       aria-labelledby="hero-heading"
-      className="relative flex min-h-svh w-full flex-col items-center justify-center overflow-hidden px-5 pb-16 pt-28 sm:px-8 sm:pb-20 sm:pt-32"
+      className="relative flex min-h-svh w-full flex-col items-center justify-center overflow-x-clip px-5 pb-16 pt-28 sm:px-8 sm:pb-20 sm:pt-32"
     >
       <MotionConfig reducedMotion="user">
         <motion.div
@@ -82,11 +82,13 @@ export default function Hero() {
           <motion.h1
             id="hero-heading"
             variants={fadeUp}
-            className="relative mt-7 font-serif text-[clamp(2.75rem,12vw,10rem)] font-black uppercase leading-[0.86] tracking-[-0.02em] sm:mt-9"
+            className="relative mt-7 flex w-full flex-col items-center font-serif text-[clamp(2.9rem,12vw,8.25rem)] font-black uppercase leading-[0.9] tracking-[-0.02em] sm:mt-9"
           >
-            <span className="relative z-0 block text-wine">HANUNNISA</span>
-            <HeroPortraitSlot />
-            <span className="relative z-20 block text-terracotta">DIAR</span>
+            <div className="relative inline-flex flex-col items-center justify-center">
+              <span className="relative z-0 block text-wine">HANUNNISA</span>
+              <span className="relative z-20 block text-terracotta">DIAR</span>
+              <HeroPortraitSlot />
+            </div>
           </motion.h1>
 
           {/* Bio */}

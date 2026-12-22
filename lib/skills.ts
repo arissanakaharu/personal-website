@@ -1,6 +1,6 @@
 // Core Tech Stack data. Edit this file to add or change skills.
-// `usedIn` holds the project slugs that use the skill. An empty list means
-// the skill is not linked to a project filter yet.
+// `usedIn` holds the project slugs that use the skill (kept for the future
+// Projects section). `label` is the hover tooltip text.
 
 export type SkillSlug =
   | "python"
@@ -40,8 +40,6 @@ export type SkillCategory = {
   accentDotClass: string;
   /** Pill border and hover tint. */
   pillClass: string;
-  /** Highlight ring shown briefly after a click. */
-  pillSelectedClass: string;
   skills: Skill[];
 };
 
@@ -55,8 +53,6 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     accentDotClass: "bg-[#78A184]",
     pillClass:
       "border-[#78A184]/35 hover:border-[#78A184]/80 hover:bg-[#78A184]/10",
-    pillSelectedClass:
-      "border-[#78A184] bg-[#78A184]/15 ring-2 ring-[#78A184]/60 ring-offset-2 ring-offset-wine",
     skills: [
       {
         slug: "python",
@@ -93,8 +89,6 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     accentDotClass: "bg-[#E06A50]",
     pillClass:
       "border-[#E06A50]/35 hover:border-[#E06A50]/80 hover:bg-[#E06A50]/10",
-    pillSelectedClass:
-      "border-[#E06A50] bg-[#E06A50]/15 ring-2 ring-[#E06A50]/60 ring-offset-2 ring-offset-wine",
     skills: [
       {
         slug: "react",
@@ -149,8 +143,6 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     accentDotClass: "bg-[#E5A93C]",
     pillClass:
       "border-[#E5A93C]/35 hover:border-[#E5A93C]/80 hover:bg-[#E5A93C]/10",
-    pillSelectedClass:
-      "border-[#E5A93C] bg-[#E5A93C]/15 ring-2 ring-[#E5A93C]/60 ring-offset-2 ring-offset-wine",
     skills: [
       {
         slug: "firebase",

@@ -20,8 +20,10 @@ const PARALLAX_Y = 11;
 
 /**
  * Frameless, transparent portrait cutout slot.
- * Sits between the two headline lines: behind "DIAR" (z-20) and in front of
- * "HANUNNISA" (z-0). It never blocks clicks or touches (pointer-events-none).
+ * Absolutely positioned over the stacked headline pair (z-10 over z-0 words),
+ * anchored to the bottom of the shared headline wrapper. Its height tracks the
+ * wrapper height, so mobile and desktop keep the same proportions. It never
+ * blocks clicks or touches (pointer-events-none).
  */
 export default function HeroPortraitSlot() {
   const prefersReducedMotion = useReducedMotion();
@@ -61,33 +63,31 @@ export default function HeroPortraitSlot() {
   }, [prefersReducedMotion, pointerX, pointerY]);
 
   return (
-    <div
+    <motion.div
       aria-hidden={!hasPortrait}
-      className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
+      style={{ x, y }}
+      className="pointer-events-none absolute bottom-[-0.04em] left-1/2 z-10 flex h-[102%] w-auto -translate-x-1/2 select-none items-end justify-center overflow-visible"
     >
-      <motion.div style={{ x, y }} className="relative aspect-[4/5] h-[108%]">
-        {hasPortrait ? (
-          <Image
-            src={portraitImage}
-            alt="Portrait of Hanunnisa Diar"
-            fill
-            priority
-            sizes="(max-width: 640px) 35vw, 280px"
-            className="select-none object-contain object-bottom"
-            draggable={false}
-          />
-        ) : (
-          /*
-           * Empty cutout slot: transparent, faint dashed guide only.
-           * To hide this guide: delete this placeholder block (or style
-           * [data-placeholder="true"] with display:none in globals.css).
-           */
-          <div
-            data-placeholder="true"
-            className="h-full w-full rounded-[2rem] border border-dashed border-wine/20"
-          />
-        )}
-      </motion.div>
-    </div>
+      {hasPortrait ? (
+        <Image
+          src={portraitImage}
+          alt="Portrait of Hanunnisa Diar"
+          priority
+          sizes="(max-width: 640px) 180px, 280px"
+          className="h-full w-auto max-w-none select-none object-contain object-bottom"
+          draggable={false}
+        />
+      ) : (
+        /*
+         * Empty cutout slot: transparent, faint dashed guide only.
+         * To hide this guide: delete this placeholder block (or style
+         * [data-placeholder="true"] with display:none in globals.css).
+         */
+        <div
+          data-placeholder="true"
+          className="h-full aspect-[3/4] rounded-[2rem] border border-dashed border-wine/20"
+        />
+      )}
+    </motion.div>
   );
 }

@@ -5,15 +5,22 @@ export type TimelineEntry = {
   title: string;
   organization: string;
   period: string;
-  description: string;
+  description?: string;
   tags?: string[];
+};
+
+export type Certificate = {
+  title: string;
+  meta: string;
+  previewSrc: string;
+  pdfSrc: string;
 };
 
 export type Recognition = {
   badge: string;
   title: string;
   subtitle: string;
-  details: string;
+  certificates: Certificate[];
 };
 
 export const EXPERIENCE: TimelineEntry[] = [
@@ -33,13 +40,6 @@ export const EXPERIENCE: TimelineEntry[] = [
       "Organized daily data, tabulation, basic analysis, and accuracy validation.",
     tags: ["Excel", "Google Sheets"],
   },
-  {
-    title: "Sekolah BEM Fasilkom 2026",
-    organization: "BEM Fasilkom UI",
-    period: "2026",
-    description: "Leadership & Organizational Training",
-    tags: [],
-  },
 ];
 
 export const EDUCATION: TimelineEntry[] = [
@@ -55,22 +55,34 @@ export const EDUCATION: TimelineEntry[] = [
     organization: "High School Diploma",
     period: "Jul 2023 – May 2026",
     description:
-      "Active in debate, storytelling, public speaking, and academic research competitions.",
+      "Active in public speaking and academic research competitions.",
   },
   {
-    title: "RISTEK Fasilkom UI",
-    organization: "Open Class & SIG Workshops",
-    period: "2026",
-    description:
-      "Explored software engineering practices through student-led technical sessions.",
+    title: "Open Class RISTEK Fasilkom UI",
+    organization: "Mobile Development SIG",
+    period: "Nov 2026",
+    // TODO: add details if needed
+    description: "",
   },
 ];
 
-// TODO: Update the recognition details here whenever new award information is available.
+// TODO: certificate filenames must match public/certificates/ exactly (case-sensitive).
 export const RECOGNITION: Recognition = {
-  badge: "[ INTERNATIONAL · 2026 ]",
-  title: "Gold Medal & IYSA Semi Grand Award — AISEEF 2026",
-  subtitle: "Interactive Presentation-Based Physics Learning Game",
-  details:
-    "Represented SMA Islam Hidayatullah with an interactive presentation-based physics learning game. The project received a Gold Medal and the IYSA Semi Grand Award at AISEEF 2026.",
+  badge: "AISEEF (ASEAN Innovative Science Environmental and Entrepreneur Fair) · 2026",
+  title: "Gold Medal & IYSA Semi Grand Award",
+  subtitle: "Awarded for DIMPLE",
+  certificates: [
+    {
+      title: "Gold Medal",
+      meta: "Social Science Category · AISEEF 2026",
+      previewSrc: "/certificates/Gold Medal.png",
+      pdfSrc: "/certificates/Gold Medal.pdf",
+    },
+    {
+      title: "IYSA Semi Grand Award",
+      meta: "Social Science Category · AISEEF 2026",
+      previewSrc: "/certificates/IYSA semi grand award.png",
+      pdfSrc: "/certificates/IYSA semi grand award.pdf",
+    },
+  ],
 };

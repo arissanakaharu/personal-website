@@ -33,6 +33,47 @@ const PANE_THEME = {
 
 type PaneTheme = keyof typeof PANE_THEME;
 
+/**
+ * Certificate preview image with a React-state fallback for missing files.
+ * The error flag resets whenever the preview path changes.
+ */
+function CertificateImage({
+  src,
+  alt,
+  className,
+}: {
+  src: string;
+  alt: string;
+  className: string;
+}) {
+  // Remember which preview path failed; a new path automatically clears the fallback.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
+  if (failedSrc === src) {
+    return (
+      <div className="flex h-full min-h-[160px] w-full flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#3E0E17]/15 px-4 py-6 text-center">
+        <span className="font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-wine/55">
+          CERTIFICATE PREVIEW NOT FOUND
+        </span>
+        <span className="break-all font-mono text-[9px] leading-relaxed text-wine/40">
+          {src}
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      onError={() => setFailedSrc(src)}
+      className={className}
+      draggable={false}
+    />
+  );
+}
+
 function TimelinePane({
   title,
   entries,
@@ -76,12 +117,6 @@ function TimelinePane({
             className={`inline-block h-[7px] w-[7px] rounded-full ${t.dot}`}
           />
         </h3>
-        <span
-          aria-hidden="true"
-          className="font-mono text-[9px] uppercase leading-none tracking-[0.18em] text-wine/50 sm:text-[10px]"
-        >
-          ↕ SCROLL
-        </span>
       </header>
 
       {/* Independently scrollable timeline list + bottom fade mask */}
@@ -92,7 +127,7 @@ function TimelinePane({
           tabIndex={0}
           role="region"
           aria-label={`${title} timeline`}
-          className={`h-[320px] overflow-y-auto overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-wine/30 sm:h-[340px] lg:h-[360px] ${t.scroll}`}
+          className={`h-[300px] overflow-y-auto overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-wine/30 sm:h-[320px] ${t.scroll}`}
         >
           <ol>
             {entries.map((entry) => (
@@ -111,9 +146,11 @@ function TimelinePane({
                 <p className="mt-1 text-[12.5px] leading-snug text-wine/65 sm:text-[13px]">
                   {entry.organization}
                 </p>
-                <p className="mt-2 text-[12.5px] leading-relaxed text-wine/80 sm:text-[13px]">
-                  {entry.description}
-                </p>
+                {entry.description && (
+                  <p className="mt-2 text-[12.5px] leading-relaxed text-wine/80 sm:text-[13px]">
+                    {entry.description}
+                  </p>
+                )}
                 {entry.tags && entry.tags.length > 0 && (
                   <ul className="mt-3 flex flex-wrap gap-1.5">
                     {entry.tags.map((tag) => (
@@ -145,29 +182,48 @@ function TimelinePane({
 export default function Experience() {
   const prefersReducedMotion = useReducedMotion();
   const [modalOpen, setModalOpen] = useState(false);
+  const [zoomIndex, setZoomIndex] = useState<number | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const zoomedCert =
+    zoomIndex !== null ? (RECOGNITION.certificates[zoomIndex] ?? null) : null;
 
-  // Close the detail modal on Escape and lock page scroll while it is open.
+  const closeModal = () => {
+    setZoomIndex(null);
+    setModalOpen(false);
+  };
+
+  // Lock page scroll and manage focus while the detail modal is open.
   useEffect(() => {
     if (!modalOpen) return;
 
     const previouslyFocused = triggerRef.current;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setModalOpen(false);
-    };
     const previousOverflow = document.body.style.overflow;
 
     document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKeyDown);
     closeButtonRef.current?.focus();
 
     return () => {
-      window.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
       previouslyFocused?.focus();
     };
   }, [modalOpen]);
+
+  // Escape leaves the enlarged certificate first; a second Escape closes the modal.
+  useEffect(() => {
+    if (!modalOpen) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (zoomIndex !== null) {
+        setZoomIndex(null);
+      } else {
+        setModalOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [modalOpen, zoomIndex]);
 
   const container: Variants = {
     hidden: {},
@@ -269,6 +325,7 @@ export default function Experience() {
               </div>
             </div>
 
+            {/* TODO: link directly to the DIMPLE case study modal once #projects is built */}
             <button
               ref={triggerRef}
               type="button"
@@ -297,14 +354,13 @@ export default function Experience() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
-            onClick={() => setModalOpen(false)}
+            onClick={closeModal}
             className="fixed inset-0 z-[80] flex items-center justify-center bg-wine/45 p-4 backdrop-blur-sm sm:p-6"
           >
             <motion.div
               role="dialog"
               aria-modal="true"
               aria-labelledby="recognition-modal-title"
-              aria-describedby="recognition-modal-details"
               initial={{
                 opacity: 0,
                 scale: prefersReducedMotion ? 1 : 0.96,
@@ -321,7 +377,7 @@ export default function Experience() {
                 ease: [0.22, 1, 0.36, 1],
               }}
               onClick={(event) => event.stopPropagation()}
-              className="relative max-h-[86svh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#C5A46D] bg-ivory text-wine shadow-[0_30px_80px_-20px_rgba(20,4,8,0.55)]"
+              className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[#C5A46D] bg-ivory text-wine shadow-[0_30px_80px_-20px_rgba(20,4,8,0.55)]"
             >
               <div
                 aria-hidden="true"
@@ -330,7 +386,7 @@ export default function Experience() {
               <button
                 ref={closeButtonRef}
                 type="button"
-                onClick={() => setModalOpen(false)}
+                onClick={closeModal}
                 aria-label="Close details"
                 className="absolute right-4 top-5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-hairline bg-[#FBF9F4] text-wine/70 transition-colors hover:border-wine/30 hover:text-wine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/50 sm:right-5"
               >
@@ -357,13 +413,142 @@ export default function Experience() {
                   aria-hidden="true"
                   className="my-5 h-px w-full bg-hairline"
                 />
-                <p
-                  id="recognition-modal-details"
-                  className="text-sm leading-relaxed text-wine/85"
-                >
-                  {RECOGNITION.details}
-                </p>
+
+                {/* Certificate cards: side-by-side on desktop, stacked on mobile */}
+                <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
+                  {RECOGNITION.certificates.map((cert, index) => (
+                    <article
+                      key={cert.title}
+                      className="overflow-hidden rounded-xl border border-[#3E0E17]/15 bg-[#FBF9F4]"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setZoomIndex(index)}
+                        aria-label={`Zoom ${cert.title} certificate`}
+                        className="relative block aspect-[4/3] w-full cursor-zoom-in bg-white p-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-terracotta/50"
+                      >
+                        <CertificateImage
+                          src={cert.previewSrc}
+                          alt={cert.title}
+                          className="h-full w-full object-contain"
+                        />
+                      </button>
+
+                      <div className="flex flex-wrap items-start justify-between gap-3 border-t border-[#3E0E17]/10 px-4 py-3">
+                        <div className="min-w-0">
+                          <h3 className="font-serif text-[15px] font-bold leading-snug text-wine">
+                            {cert.title}
+                          </h3>
+                          <p className="mt-1 font-mono text-[9px] uppercase leading-relaxed tracking-[0.14em] text-wine/50">
+                            {cert.meta}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setZoomIndex(index)}
+                            className="inline-flex items-center rounded-full border border-hairline bg-white px-3 py-1.5 font-mono text-[9px] font-medium uppercase leading-none tracking-[0.14em] text-wine/75 transition-colors hover:border-wine/30 hover:text-wine focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/40"
+                          >
+                            ZOOM
+                          </button>
+                          <a
+                            href={cert.pdfSrc}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-full border border-terracotta/50 px-3 py-1.5 font-mono text-[9px] font-medium uppercase leading-none tracking-[0.14em] text-terracotta transition-colors hover:bg-terracotta hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/40"
+                          >
+                            OPEN PDF ↗
+                          </a>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
               </div>
+            </motion.div>
+          </motion.div>
+        )}
+
+        {/* In-modal certificate lightbox: click or Escape returns to the 2-card view */}
+        {modalOpen && zoomedCert && (
+          <motion.div
+            key="certificate-lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${zoomedCert.title} enlarged certificate`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
+            onClick={() => setZoomIndex(null)}
+            className="fixed inset-0 z-[90] flex items-center justify-center bg-wine/60 p-4 backdrop-blur-sm sm:p-6"
+          >
+            <motion.div
+              initial={{
+                opacity: 0,
+                scale: prefersReducedMotion ? 1 : 0.97,
+              }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{
+                opacity: 0,
+                scale: prefersReducedMotion ? 1 : 0.98,
+              }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.2,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#C5A46D] bg-ivory text-wine shadow-[0_30px_80px_-20px_rgba(20,4,8,0.55)]"
+            >
+              <div
+                className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-4 py-3 sm:px-5"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className="min-w-0">
+                  <p className="font-serif text-[16px] font-bold leading-snug text-wine sm:text-[18px]">
+                    {zoomedCert.title}
+                  </p>
+                  <p className="mt-0.5 font-mono text-[9px] uppercase leading-relaxed tracking-[0.14em] text-wine/50">
+                    {zoomedCert.meta}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {RECOGNITION.certificates.map((cert, index) => (
+                    <button
+                      key={cert.title}
+                      type="button"
+                      onClick={() => setZoomIndex(index)}
+                      aria-pressed={index === zoomIndex}
+                      className={`inline-flex items-center rounded-full border px-3 py-1.5 font-mono text-[9px] font-medium uppercase leading-none tracking-[0.12em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/40 ${
+                        index === zoomIndex
+                          ? "border-wine bg-wine text-ivory"
+                          : "border-hairline bg-white text-wine/70 hover:border-wine/30 hover:text-wine"
+                      }`}
+                    >
+                      {cert.title}
+                    </button>
+                  ))}
+                  <a
+                    href={zoomedCert.pdfSrc}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-terracotta/50 px-3 py-1.5 font-mono text-[9px] font-medium uppercase leading-none tracking-[0.14em] text-terracotta transition-colors hover:bg-terracotta hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/40"
+                  >
+                    OPEN PDF ↗
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex min-h-[240px] min-w-0 flex-1 items-center justify-center overflow-auto bg-white p-3 sm:p-4">
+                <CertificateImage
+                  src={zoomedCert.previewSrc}
+                  alt={zoomedCert.title}
+                  className="max-h-[68vh] w-auto max-w-full object-contain"
+                />
+              </div>
+
+              <p className="border-t border-hairline px-4 py-2.5 text-center font-mono text-[9px] uppercase leading-relaxed tracking-[0.16em] text-wine/45">
+                CLICK ANYWHERE OR PRESS ESC TO GO BACK
+              </p>
             </motion.div>
           </motion.div>
         )}
