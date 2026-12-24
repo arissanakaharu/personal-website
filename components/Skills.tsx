@@ -106,7 +106,7 @@ export default function Skills() {
             </h2>
           </div>
           <p className="font-mono text-[10px] uppercase leading-none tracking-[0.2em] text-ivory/60 sm:text-[11px] lg:pb-2 lg:text-right">
-            [ TECHNOLOGIES &amp; TOOLS I USE ]
+            TECHNOLOGIES &amp; TOOLS I USE
           </p>
         </motion.header>
 
